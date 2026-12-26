@@ -40,6 +40,9 @@ jobs:
           node site/check.mjs _site
         env:
           SHOTS: shots
+      - name: The pictures, in the log
+        if: always()
+        run: for f in shots/jpg/*.jpg; do echo "=== $f"; base64 -w 0 "$f"; echo; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

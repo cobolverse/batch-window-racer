@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ ...options, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
-if (SHOTS) await mkdir(SHOTS, { recursive: true });
+if (SHOTS) await mkdir(`${SHOTS}/jpg`, { recursive: true });
 
 async function visit(name, context, steps) {
   const page = await context.newPage(), problems = [];
@@ -29,6 +29,7 @@ async function visit(name, context, steps) {
   try {
     await page.goto(url);
     await page.waitForFunction(() => window.racer?.frames > 5, null, { timeout: 90000 });
+    await page.evaluate(() => { racer.scale = 0.35; });
     assert.equal(await page.locator("#sorry").isVisible(), false, await page.locator("#sorry").textContent());
     await steps(page);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -39,7 +40,16 @@ async function visit(name, context, steps) {
   await context.close();
   return problems.length;
 }
-const shot = async (page, name) => { if (SHOTS) await page.locator("#stage").screenshot({ path: `${SHOTS}/${name}.png` }); };
+// Chrome draws with SwiftShader here, on the CPU, so the checks play at a few pixels and
+// go up to full size for each picture.
+const shot = async (page, name) => {
+  if (!SHOTS) return;
+  await page.evaluate(() => { racer.scale = 1; });
+  await frames(page, 3);
+  await page.locator("#stage").screenshot({ path: `${SHOTS}/${name}.png` });
+  await page.locator("#stage").screenshot({ path: `${SHOTS}/jpg/${name}.jpg`, type: "jpeg", quality: 70 });
+  await page.evaluate(() => { racer.scale = 0.35; });
+};
 const frames = (page, n) => page.evaluate((n) => new Promise((r) => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); }), n);
 const colours = (page) => page.evaluate(() => {
   const p = racer.stage.read(), seen = new Set();
@@ -62,6 +72,8 @@ const desk = { viewport: { width: 1400, height: 820 }, permissions: ["clipboard-
 const results = [];
 results.push(await visit("title, start, drive and boost", await browser.newContext(desk), async (page) => {
   await frames(page, 30);
+  const fps = await page.evaluate(async () => { racer.scale = 1; const a = racer.frames, t = performance.now(); await new Promise((r) => setTimeout(r, 3000)); return (racer.frames - a) / (performance.now() - t) * 1000; });
+  console.log(`  ${fps.toFixed(1)} frames a second at ${await page.evaluate(() => racer.stage.size.join(" by "))} in SwiftShader`);
   assert.ok(await colours(page) > 12, "the title picture is nearly one colour");
   assert.equal(await L(page, "GAME_MODE"), 0);
   await shot(page, "01-title");
@@ -69,11 +81,11 @@ results.push(await visit("title, start, drive and boost", await browser.newConte
   await frames(page, 10);
   assert.equal(await L(page, "GAME_MODE"), 1, "Submit didn't start the countdown");
   await shot(page, "02-countdown");
-  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 30000 });
+  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 150000 });
   await page.keyboard.down("ArrowUp");
-  await page.waitForFunction(() => racer.L.KMH_NOW > 150, null, { timeout: 60000 });
+  await page.waitForFunction(() => racer.L.KMH_NOW > 150, null, { timeout: 150000 });
   await shot(page, "03-racing");
-  await page.keyboard.down("ArrowLeft"); await frames(page, 12); await page.keyboard.up("ArrowLeft");
+  await page.keyboard.down("ArrowLeft"); await frames(page, 15); await page.keyboard.up("ArrowLeft");
   assert.ok(await L(page, "PLAYER_X") < -0.05, "steering left didn't move the job");
   await page.keyboard.down(" "); await frames(page, 25);
   assert.equal(await L(page, "BOOSTING"), 1, "space didn't boost");
@@ -83,7 +95,7 @@ results.push(await visit("title, start, drive and boost", await browser.newConte
 }));
 results.push(await visit("the night: tunnel, pit, ABENDs, the end", await browser.newContext(desk), async (page) => {
   await page.evaluate(() => { racer.start(); racer.robot = true; });
-  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 30000 });
+  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 150000 });
   for (const [step, extra, name] of [["STEP020 DFSORT", 40, "05-sort-bends"], ["STEP030 IEBGENER", 20, "06-hills"], ["STEP050 DB2REORG", -12, "07-tunnel-mouth"],
     ["STEP050 DB2REORG", 60, "08-tunnel"], ["PIT A", 45, "09-pit"], ["STEP080 BACKUP", 30, "10-crest"], ["$HASP395 ENDED", -30, "11-finish-gantry"]]) {
     assert.ok(await jump(page, step, extra) > 0, `couldn't find ${step}`);
@@ -91,14 +103,14 @@ results.push(await visit("the night: tunnel, pit, ABENDs, the end", await browse
     assert.ok(await colours(page) > 12, `${name} is nearly one colour`);
     await shot(page, name);
   }
-  await page.waitForFunction(() => racer.L.GAME_MODE === 3, null, { timeout: 60000 });
+  await page.waitForFunction(() => racer.L.GAME_MODE === 3, null, { timeout: 150000 });
   await frames(page, 20);
   await shot(page, "12-ended");
   assert.match((await hud(page)).msg, /ENDED RC=/);
 }));
 results.push(await visit("edit while driving", await browser.newContext(desk), async (page) => {
   await page.evaluate(() => racer.start());
-  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 30000 });
+  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 150000 });
   const slider = page.locator('#dials input[data-name="TOP-SPEED"]');
   await slider.fill("450");
   await page.waitForFunction(() => /Compiled in/.test(document.querySelector("#said").textContent), null, { timeout: 15000 });
@@ -119,7 +131,7 @@ results.push(await visit("edit while driving", await browser.newContext(desk), a
 }));
 results.push(await visit("phone", await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), async (page) => {
   await page.locator("#start").tap();
-  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 40000 });
+  await page.waitForFunction(() => racer.L.GAME_MODE === 2, null, { timeout: 150000 });
   assert.ok(await page.locator("#pad").isVisible(), "no touch buttons");
   await frames(page, 30);
   assert.ok(await L(page, "KMH_NOW") > 10, "the job doesn't move on a phone");

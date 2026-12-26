@@ -158,7 +158,7 @@ const pace = createPace();
 function fit() {
   const box = $("#screen"), ratio = Math.min(devicePixelRatio || 1, 2);
   const w = box.clientWidth * ratio, h = box.clientHeight * ratio;
-  const k = Math.min(1, Math.sqrt(1.0e6 / (w * h))) * quality;           // about 1330 by 750 at most
+  const k = Math.min(1, Math.sqrt(1.0e6 / (w * h))) * quality * (window.racer?.scale ?? 1);           // about 1330 by 750 at most
   stage.size = [Math.max(64, Math.round(w * k)), Math.max(36, Math.min(1200, Math.round(h * k)))];
 }
 let failing = "";

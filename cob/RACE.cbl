@@ -282,6 +282,7 @@
           05 RESULT            COMP-1.
           05 BOOST-FX          COMP-1.
           05 WOBBLE            COMP-1.
+          05 WALL-CLOCK        COMP-1.
        01 JOBS.
           05 JOB-AT            OCCURS 40.
              10 JOB-Z          COMP-1.
@@ -386,6 +387,7 @@
            END-IF
            INITIALIZE SOUNDS
            COMPUTE DT = FUNCTION MIN(FRAME-DT, 0.05)
+           COMPUTE WALL-CLOCK = WALL-CLOCK + DT
            IF HIT-STOP > 0
                COMPUTE HIT-STOP = HIT-STOP - DT
                COMPUTE DT = DT * 0.12
@@ -399,6 +401,8 @@
                        PERFORM NEW-RACE
                        MOVE 1 TO GAME-MODE
                        MOVE 3.99 TO COUNTDOWN
+                       MOVE 1 TO SFX-BEEP
+                       MOVE 0 TO BIG-AGE
                    END-IF
                WHEN GAME-MODE = 1
                    PERFORM COUNT-DOWN
@@ -416,7 +420,8 @@
                    PERFORM KEEP-TIME
                WHEN OTHER
                    PERFORM ROBOT
-                   COMPUTE PEDAL = PEDAL * 0.4
+                   MOVE 0 TO PEDAL PRESSING
+                   MOVE 0.35 TO STOPPING
                    PERFORM DRIVE
                    IF START-KEY > 0 AND BIG-AGE > 1.5
                        PERFORM NEW-RACE
@@ -629,7 +634,7 @@
            PERFORM NEW-STEP
            MOVE SEGS TO FINISH-SEG
            ADD 1 TO FINISH-SEG
-           MOVE 320 TO P-HOLD
+           MOVE 600 TO P-HOLD
            PERFORM LAY-PIECE
            PERFORM PLACE-HAZARDS.
 
@@ -640,6 +645,12 @@
            MOVE NEW-COND TO STEP-COND (STEP-COUNT)
            COMPUTE J = (STEP-COUNT - 1) * 16 + 1
            MOVE NEW-NAME TO SIGNS (J:16)
+           IF NEW-KIND = 2
+               MOVE NEW-COND TO COND-SHOW
+               MOVE "PIT " TO SIGNS (J:4)
+               COMPUTE K = J + 4
+               MOVE COND-TEXT TO SIGNS (K:12)
+           END-IF
            COMPUTE I = SEGS + 1
            IF I <= MAX-SEGS
                MOVE STEP-COUNT TO SEG-GANTRY (I)
@@ -907,7 +918,7 @@
                            * FUNCTION MIN(1, DT * 2.2)
                END-IF
                COMPUTE SHAKE = FUNCTION MAX(SHAKE, 0.25 * PCT)
-               IF FUNCTION MOD(RACE-CLOCK * 30, 1) < 0.5 AND PCT > 0.1
+               IF FUNCTION MOD(WALL-CLOCK * 30, 1) < 0.5 AND PCT > 0.1
                    MOVE 1 TO SPAWN-N
                    MOVE 3 TO SPAWN-KIND
                    COMPUTE SPAWN-X = SCREEN-W / 2 + (STEER-NOW * 0.2
@@ -927,7 +938,7 @@
                    * SEG-CURVE (PLAYER-SEG) * 0.3 / GRIP
       *    A data exception spins you; you fight it back.
            IF SPIN > 0
-               COMPUTE WOBBLE = FUNCTION SIN(RACE-CLOCK * 23) * SPIN
+               COMPUTE WOBBLE = FUNCTION SIN(WALL-CLOCK * 23) * SPIN
                COMPUTE PLAYER-X = PLAYER-X + WOBBLE * DT * 1.6
                COMPUTE SPIN = FUNCTION MAX(0, SPIN - DT * 1.1)
            ELSE
@@ -1277,7 +1288,7 @@
       *----------------------------------------------------------------
        SPAWN.
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > SPAWN-N
-               COMPUTE HASH-IN = PART-NEXT + RACE-CLOCK * 61 + K
+               COMPUTE HASH-IN = PART-NEXT + WALL-CLOCK * 61 + K
                MOVE 7 TO HASH-K
                PERFORM DICE
                MOVE SPAWN-X TO PART-X (PART-NEXT)
@@ -1342,7 +1353,7 @@
            MOVE SKY-SHIFT TO SKY-X
            COMPUTE SPEED-FX = FUNCTION MAX(0, PCT - 0.35) / 0.65
            MOVE BOOST-FX TO BOOST-GLOW
-           COMPUTE HASH-IN = RACE-CLOCK * 97 + PLAYER-Z * 0.01
+           COMPUTE HASH-IN = WALL-CLOCK * 97 + PLAYER-Z * 0.01
            MOVE 10 TO HASH-K
            PERFORM DICE
            COMPUTE SHAKE-X = (HASH - 0.5) * SCREEN-H * (0.03 * SHAKE
@@ -1367,7 +1378,7 @@
            MOVE BOOST-TANK TO BOOST-LEFT
            COMPUTE RC-LEFT = FUNCTION MAX(0, 1 - RC / MAX-RC)
            COMPUTE KMH-NOW = SPEED / KMH
-           MOVE RACE-CLOCK TO SCREEN-CLOCK
+           MOVE WALL-CLOCK TO SCREEN-CLOCK
       *    The faster you go, the wider you see.
            COMPUTE CAM-DEPTH = CAM-D * (1 - 0.10 * PCT
                    - 0.16 * BOOST-FX).
@@ -1402,7 +1413,7 @@
            MOVE SEG-TUNNEL (PLAYER-SEG) TO IN-TUNNEL
            MOVE HALF-W TO VANISH-X
            PERFORM VARYING N FROM 0 BY 1 UNTIL N > VIEW
-               COMPUTE S = BASE-SEG + N
+               COMPUTE S = FUNCTION MIN(SEGS - 1, BASE-SEG + N)
                COMPUTE Z1 = S * SEG-LEN - CAM-Z
                COMPUTE Z2 = Z1 + SEG-LEN
                IF Z1 > 1
@@ -1432,7 +1443,7 @@
            END-PERFORM.
 
        FILL-ROWS.
-           COMPUTE R-FROM = FUNCTION INTEGER(CLIP) + 1
+           COMPUTE R-FROM = FUNCTION INTEGER(CLIP + 0.999)
            COMPUTE R-TO = FUNCTION MIN(ROW-COUNT - 1,
                    FUNCTION INTEGER(SY2))
            IF SEG-TUNNEL (S) > 0.5 AND IN-TUNNEL < 0.5
@@ -1632,7 +1643,7 @@
            ADD 1 TO SPRITE-COUNT
            MOVE SPRITE-COUNT TO K
            COMPUTE PCT = SPEED / MAX-U
-           MOVE RACE-CLOCK TO HASH-IN
+           MOVE WALL-CLOCK TO HASH-IN
            MOVE 14 TO HASH-K
            PERFORM DICE
            COMPUTE SPR-X (K) = HALF-W + STEER-NOW * SCREEN-H * 0.012
