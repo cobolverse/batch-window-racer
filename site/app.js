@@ -176,7 +176,7 @@ function frame(now) {
   try { race.RUN(); failing = ""; }
   catch (e) { if (failing !== e.message) { failing = e.message; say(`RACE: ${e.message}`, true); } return; }
   $("#start-card").hidden = L.GAME_MODE === 1 || L.GAME_MODE === 2;
-  $("#start-card").classList.toggle("again", L.GAME_MODE > 2);
+  if ($("#start-card").classList.toggle("again", L.GAME_MODE > 2) !== (($("#start").textContent === "Run the night again"))) $("#start").textContent = L.GAME_MODE > 2 ? "Run the night again" : "Submit the job";
   sound.update(L, L.GAME_MODE === 2);
   const v = {};
   for (const f of [...names("SCENE")]) v[f.name] = L[f.id];
