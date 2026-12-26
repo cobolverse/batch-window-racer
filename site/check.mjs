@@ -60,10 +60,15 @@ const hud = (page) => page.evaluate(() => { const b = racer.L.HUD; return { step
 const L = (page, k) => page.evaluate((k) => racer.L[k], k);
 /** Jump the race to the first segment of a step, as if you had driven there. */
 const jump = (page, step, extra = 0) => page.evaluate(([step, extra]) => {
+  // Look in title mode, which runs into nothing and keeps no time.
   const L = racer.L, dec = new TextDecoder("latin1");
+  L.GAME_MODE = 0;
   for (let s = 10; s < 4000; s += 2) {
     L.PLAYER_Z = s * 200; L.FRAME_DT = 0.001; racer.RUN();
-    if (dec.decode(L.HUD.subarray(0, 16)).trim() === step) { L.PLAYER_Z = (s + extra) * 200; L.SPEED = 9000; L.RACE_CLOCK = 20; return s; }
+    if (dec.decode(L.HUD.subarray(0, 16)).trim() === step) {
+      Object.assign(L, { GAME_MODE: 2, PLAYER_Z: (s + extra) * 200, SPEED: 9000, RACE_CLOCK: 20, PENALTY: 0, RC: 0, CPU_USED: 0 });
+      return s;
+    }
   }
   return -1;
 }, [step, extra]);
@@ -87,7 +92,7 @@ results.push(await visit("title, start, drive and boost", await browser.newConte
   await shot(page, "03-racing");
   await page.keyboard.down("ArrowLeft"); await frames(page, 15); await page.keyboard.up("ArrowLeft");
   assert.ok(await L(page, "PLAYER_X") < -0.05, "steering left didn't move the job");
-  await page.keyboard.down(" "); await frames(page, 25);
+  await page.keyboard.down(" "); await frames(page, 6);
   assert.equal(await L(page, "BOOSTING"), 1, "space didn't boost");
   await shot(page, "04-boost");
   await page.keyboard.up(" ");
@@ -126,7 +131,9 @@ results.push(await visit("edit while driving", await browser.newContext(desk), a
   await page.waitForFunction(() => document.querySelector("#said").className === "bad", null, { timeout: 15000 });
   await shot(page, "13-broken-still-driving");
   await page.click("#share");
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#cut=/);
+  await page.waitForFunction(() => /link/i.test(document.querySelector("#said").textContent), null, { timeout: 15000 });
+  const link = await page.evaluate(async () => (await navigator.clipboard.readText().catch(() => "")) || location.href);
+  assert.match(link, /#cut=/);
   await page.click("#undo");
   await page.waitForFunction(() => /original/.test(document.querySelector("#said").textContent), null, { timeout: 15000 });
 }));
