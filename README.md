@@ -2,6 +2,8 @@
 
 A racing game through the nightly batch window, drawn by COBOL.
 
+**Play it: [cobolverse.github.io/batch-window-racer](https://cobolverse.github.io/batch-window-racer/)**
+
 It's 01:00 and your job is last in the queue. Overtake the other jobs, steer round the ABENDs, keep your return code low
 enough to be let into the pits, and end before the online day starts at 06:00 and cancels you.
 

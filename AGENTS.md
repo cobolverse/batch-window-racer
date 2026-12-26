@@ -16,4 +16,4 @@ Rules:
 - A number worth playing with goes in WORKING-STORAGE with a `VALUE` and an 88 `THRU` range: that makes it a slider.
 - Every program has to compile in GnuCOBOL as well. Fixed format, columns 8 to 72, no continuation lines.
 - Keep the track, cars and look original. Don't edit `vendor/`; fix cobgl and copy it again.
-- Deploying to Pages waits for the repository variable `PAGES_LIVE`.
+- Main deploys to https://cobolverse.github.io/batch-window-racer/.
