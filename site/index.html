@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Batch Window Racer: a racing game in COBOL</title>
+<meta name="description" content="Race your job through the nightly batch window. Overtake the queue, dodge S0C7s, make the COND-code pit stops and finish before the online day. COBOL draws every pixel, and your car's stats are WORKING-STORAGE you can edit while you drive.">
+<meta property="og:title" content="Batch Window Racer: a racing game in COBOL">
+<meta property="og:description" content="Overtake the queue, dodge the ABENDs, finish before 06:00. Edit the COBOL while you drive.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23070912'/><path d='M4 28 L13 6 h6 L28 28z' fill='%2320222a'/><path d='M15.3 9h1.4v4h-1.4zm0 7h1.4v5h-1.4z' fill='%23ffb000'/><path d='M4 28 L13 6' stroke='%235aa0ff' stroke-width='2'/><path d='M28 28 L19 6' stroke='%235aa0ff' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-label="The game">
+    <canvas id="screen" role="img" aria-label="The road, drawn by COBOL on your graphics card"></canvas>
+    <div id="start-card">
+      <p>Your job is last in the queue at 01:00. Overtake the others, steer round the ABENDs, keep your return code low enough for the pits, and end before the online day starts at 06:00.</p>
+      <button id="start" type="button">Submit the job</button>
+    </div>
+    <div id="pad" aria-hidden="true">
+      <button type="button" data-key="left">&#9664;</button>
+      <button type="button" data-key="right">&#9654;</button>
+      <button type="button" data-key="brake">BRAKE</button>
+      <button type="button" data-key="boost">BOOST</button>
+    </div>
+    <p id="sorry" hidden></p>
+  </section>
+
+  <section id="deck" aria-label="Controls">
+    <p id="keys"><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer &middot; <kbd>&uarr;</kbd> go &middot; <kbd>&darr;</kbd> brake &middot; <kbd>Space</kbd> boost &middot; <kbd>Enter</kbd> submit &middot; <kbd>P</kbd> pause</p>
+    <button id="mute" type="button" aria-pressed="false">Mute</button>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+    <button id="full" type="button">Full screen</button>
+    <button id="code-toggle" type="button" aria-pressed="true">Code</button>
+    <div id="dials"></div>
+  </section>
+
+  <section id="code" aria-label="The COBOL">
+    <div id="tabs" role="tablist" aria-label="Programs"></div>
+    <div id="about"><p id="what"></p></div>
+    <div id="src"></div>
+    <p id="said" role="status"></p>
+    <div id="tools">
+      <button id="undo" type="button" disabled>Undo my changes here</button>
+      <button id="share" type="button">Copy a link to my version</button>
+    </div>
+    <footer>Drawn by <a href="https://cobolverse.github.io/cobgl/">cobgl</a>, which compiles this COBOL as the page loads and again on every edit. While you type, a robot drives. <a href="https://github.com/cobolverse/batch-window-racer">Source</a>. Part of <a href="https://cobolverse.github.io/">cobolverse</a>.</footer>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
