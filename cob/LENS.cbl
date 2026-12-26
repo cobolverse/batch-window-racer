@@ -190,9 +190,9 @@
 
       *    Lines of light flying out of the vanishing point.
        STREAKS.
-           COMPUTE E = SPEED-LINES * (0.25 * SPEED-FX * SPEED-FX
-                   + 0.9 * BOOST-GLOW)
-           IF E > 0.01 AND RAD > 0.22
+           COMPUTE E = SPEED-LINES * (0.2 * SPEED-FX * SPEED-FX
+                   + 0.45 * BOOST-GLOW)
+           IF E > 0.01 AND RAD > 0.3
                COMPUTE C = FUNCTION ATAN(DY
                        / (FUNCTION ABS(DX) + 0.001))
                IF DX < 0
@@ -201,13 +201,13 @@
                COMPUTE K = FUNCTION INTEGER(C * 38)
                COMPUTE D = FUNCTION FRACTION-PART(FUNCTION ABS(
                        FUNCTION SIN(K * 12.9898) * 43758.5))
-               IF D > 0.72
+               IF D > 0.8
                    COMPUTE A = FUNCTION FRACTION-PART(RAD * 1.5
                            - SCREEN-CLOCK * (2.5 + D * 3) + D * 7)
-                   COMPUTE A = FUNCTION MAX(0, 1 - A * 4)
+                   COMPUTE A = FUNCTION MAX(0, 1 - A * 6)
                            * FUNCTION MAX(0, 1 - FUNCTION ABS(
                            FUNCTION FRACTION-PART(C * 38) - 0.5) * 5)
-                           * FUNCTION MIN(1, (RAD - 0.22) * 4) * E
+                           * FUNCTION MIN(1, (RAD - 0.3) * 3) * E
                    COMPUTE R = R + A * (0.6 + 0.3 * (1 - BOOST-GLOW))
                    COMPUTE G = G + A * 0.75
                    COMPUTE B = B + A * 1.0

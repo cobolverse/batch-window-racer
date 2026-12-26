@@ -29,7 +29,7 @@ async function visit(name, context, steps) {
   try {
     await page.goto(url);
     await page.waitForFunction(() => window.racer?.frames > 5, null, { timeout: 90000 });
-    await page.evaluate(() => { racer.scale = 0.35; });
+    await page.evaluate(() => { racer.scale = 0.35; racer.fixed = true; });
     assert.equal(await page.locator("#sorry").isVisible(), false, await page.locator("#sorry").textContent());
     await steps(page);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -63,7 +63,7 @@ const jump = (page, step, extra = 0) => page.evaluate(([step, extra]) => {
   const L = racer.L, dec = new TextDecoder("latin1");
   for (let s = 10; s < 4000; s += 2) {
     L.PLAYER_Z = s * 200; L.FRAME_DT = 0.001; racer.RUN();
-    if (dec.decode(L.HUD.subarray(0, 16)).trim() === step) { L.PLAYER_Z = (s + extra) * 200; L.SPEED = 9000; return s; }
+    if (dec.decode(L.HUD.subarray(0, 16)).trim() === step) { L.PLAYER_Z = (s + extra) * 200; L.SPEED = 9000; L.RACE_CLOCK = 20; return s; }
   }
   return -1;
 }, [step, extra]);
@@ -99,6 +99,7 @@ results.push(await visit("the night: tunnel, pit, ABENDs, the end", await browse
   for (const [step, extra, name] of [["STEP020 DFSORT", 40, "05-sort-bends"], ["STEP030 IEBGENER", 20, "06-hills"], ["STEP050 DB2REORG", -12, "07-tunnel-mouth"],
     ["STEP050 DB2REORG", 60, "08-tunnel"], ["PIT A", 45, "09-pit"], ["STEP080 BACKUP", 30, "10-crest"], ["$HASP395 ENDED", -30, "11-finish-gantry"]]) {
     assert.ok(await jump(page, step, extra) > 0, `couldn't find ${step}`);
+    if (step === "PIT A") await page.evaluate(() => { racer.L.PLAYER_X = 1.4; racer.L.SPEED = 4000; });
     await frames(page, 8);
     assert.ok(await colours(page) > 12, `${name} is nearly one colour`);
     await shot(page, name);
@@ -124,10 +125,10 @@ results.push(await visit("edit while driving", await browser.newContext(desk), a
   await area.fill(src.replace("PERFORM SMEAR", "PERFORM SMEARS"));
   await page.waitForFunction(() => document.querySelector("#said").className === "bad", null, { timeout: 15000 });
   await shot(page, "13-broken-still-driving");
-  await page.click("#undo");
-  await page.waitForFunction(() => /original/.test(document.querySelector("#said").textContent), null, { timeout: 15000 });
   await page.click("#share");
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#cut=/);
+  await page.click("#undo");
+  await page.waitForFunction(() => /original/.test(document.querySelector("#said").textContent), null, { timeout: 15000 });
 }));
 results.push(await visit("phone", await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), async (page) => {
   await page.locator("#start").tap();

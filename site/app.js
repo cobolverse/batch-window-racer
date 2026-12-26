@@ -167,7 +167,7 @@ function frame(now) {
   const took = now - last, dt = Math.min(0.05, took / 1000);
   last = now;
   if (paused || !stage || !made) return;
-  quality = pace(took, true);
+  quality = window.racer?.fixed ? 1 : pace(took, true);
   fit();
   const [W, H] = stage.size, L = race.L, c = controls();
   Object.assign(L, { FRAME_DT: dt, SCREEN_W: W, SCREEN_H: H, STEER: c.steer, THROTTLE: c.go, BRAKE: c.brake, BOOST: c.boost,
@@ -176,6 +176,7 @@ function frame(now) {
   try { race.RUN(); failing = ""; }
   catch (e) { if (failing !== e.message) { failing = e.message; say(`RACE: ${e.message}`, true); } return; }
   $("#start-card").hidden = L.GAME_MODE === 1 || L.GAME_MODE === 2;
+  $("#start-card").classList.toggle("again", L.GAME_MODE > 2);
   sound.update(L, L.GAME_MODE === 2);
   const v = {};
   for (const f of [...names("SCENE")]) v[f.name] = L[f.id];

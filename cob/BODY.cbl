@@ -349,9 +349,9 @@
            MOVE 1 TO H1
            PERFORM BOX
            IF E > 0
-               MOVE 0.025 TO FR
-               MOVE 0.028 TO FG
-               MOVE 0.035 TO FB
+               MOVE 0.07 TO FR
+               MOVE 0.075 TO FG
+               MOVE 0.095 TO FB
                PERFORM MIX
       *        Rows of servers, each with a light or two.
                COMPUTE SLOT = FUNCTION INTEGER(V * 24)
@@ -362,16 +362,16 @@
                        COMPUTE G = 0.012
                        COMPUTE B = 0.016
                    ELSE
-                       COMPUTE R = 0.06
-                       COMPUTE G = 0.065
-                       COMPUTE B = 0.08
+                       COMPUTE R = 0.13
+                       COMPUTE G = 0.14
+                       COMPUTE B = 0.17
                        COMPUTE H1 = FUNCTION FRACTION-PART(FUNCTION ABS(
                                FUNCTION SIN(SLOT * 17.3 + PAINT-SEED
                                * 91.1) * 43758.5))
                        COMPUTE D = FUNCTION ABS(U - 0.2 - H1 * 0.5)
                        COMPUTE E = 0.5 + 0.5 * FUNCTION SIN(SCREEN-CLOCK
                                * LED-RATE * (2 + H1 * 14) + H1 * 60)
-                       IF D < 0.04 AND C > 0.35 AND C < 0.75
+                       IF D < 0.07 AND C > 0.3 AND C < 0.8
                            IF H1 > 0.8
                                COMPUTE R = 1.0 * E + 0.1
                                COMPUTE G = 0.5 * E + 0.05

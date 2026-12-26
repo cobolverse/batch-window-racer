@@ -253,15 +253,15 @@
       *    Perforated tiles on pedestals, cold air glowing underneath.
            COMPUTE A = FUNCTION MOD(WX + 100000, TILE-SIZE) / TILE-SIZE
            COMPUTE C = FUNCTION MOD(WZ, TILE-SIZE) / TILE-SIZE
-           COMPUTE R = 0.085
-           COMPUTE G = 0.095
-           COMPUTE B = 0.13
+           COMPUTE R = 0.12
+           COMPUTE G = 0.13
+           COMPUTE B = 0.17
            COMPUTE D = FUNCTION MIN(FUNCTION MIN(A, 1 - A),
                    FUNCTION MIN(C, 1 - C))
-           IF D < 0.03
-               COMPUTE R = 0.03
-               COMPUTE G = 0.04
-               COMPUTE B = 0.07
+           IF D < 0.025
+               COMPUTE R = 0.025
+               COMPUTE G = 0.03
+               COMPUTE B = 0.05
            ELSE
       *        The holes, until they are too small to see.
                IF DIST < 9000
@@ -269,9 +269,9 @@
                    COMPUTE H2 = FUNCTION FRACTION-PART(C * 8) - 0.5
                    IF H1 * H1 + H2 * H2 < 0.06
                        COMPUTE E = 1 - DIST / 9000
-                       COMPUTE R = R - 0.04 * E
-                       COMPUTE G = G - 0.035 * E
-                       COMPUTE B = B - 0.02 * E
+                       COMPUTE R = R - 0.07 * E
+                       COMPUTE G = G - 0.07 * E
+                       COMPUTE B = B - 0.06 * E
                    END-IF
                END-IF
            END-IF

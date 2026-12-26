@@ -283,6 +283,7 @@
           05 BOOST-FX          COMP-1.
           05 WOBBLE            COMP-1.
           05 WALL-CLOCK        COMP-1.
+          05 BIG-WORD          COMP-1.
        01 JOBS.
           05 JOB-AT            OCCURS 40.
              10 JOB-Z          COMP-1.
@@ -772,7 +773,7 @@
            MOVE 0 TO RACE-CLOCK PENALTY OVERTAKES NEAR-MISSES SHAKE
            MOVE 0 TO SPIN HIT-STOP SCRAPE HIT-SEG PIT-DONE PIT-TICK
            MOVE 0 TO BYPASS-SAID FLASH-AMT ENGINE-DEAD RESULT
-           MOVE 0 TO BOOSTING BOOST-FX WOBBLE
+           MOVE 0 TO BOOSTING BOOST-FX WOBBLE BIG-WORD
            MOVE 0.35 TO BOOST-TANK
            MOVE 9 TO MSG-AGE BIG-AGE
            MOVE 0 TO STEERING PEDAL STOPPING PRESSING
@@ -806,6 +807,7 @@
                MOVE 2 TO GAME-MODE
                MOVE 1 TO SFX-GO
                MOVE 0 TO BIG-AGE
+               MOVE 1 TO BIG-WORD
                MOVE "SUBMITTED. OVERTAKE THE QUEUE" TO MSG-NEW
                MOVE "FINISH BEFORE THE ONLINE DAY" TO SUB-NEW
                PERFORM SAY
@@ -1171,6 +1173,7 @@
            MOVE "ABEND U0016  CHECKPOINT RESTART" TO MSG-NEW
            MOVE "12 MINUTES LOST" TO SUB-NEW
            MOVE 0 TO BIG-AGE
+           MOVE 2 TO BIG-WORD
            PERFORM SAY.
 
       *----------------------------------------------------------------
@@ -1713,9 +1716,9 @@
                WHEN GAME-MODE = 1
                    COMPUTE NUM-2 = FUNCTION INTEGER(COUNTDOWN)
                    MOVE NUM-TEXT-2 (2:1) TO HUD-BIG (8:1)
-               WHEN GAME-MODE = 2 AND BIG-AGE < 0.9 AND RACE-CLOCK < 2
+               WHEN GAME-MODE = 2 AND BIG-AGE < 1.6 AND BIG-WORD = 1
                    MOVE "     $S JOB" TO HUD-BIG
-               WHEN GAME-MODE = 2 AND BIG-AGE < 1.6
+               WHEN GAME-MODE = 2 AND BIG-AGE < 1.6 AND BIG-WORD = 2
                    MOVE "     ABEND" TO HUD-BIG
                WHEN GAME-MODE = 3
                    MOVE "     ENDED" TO HUD-BIG
